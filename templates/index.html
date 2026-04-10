@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Notes</title>
+
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="top-bar">📝 My Notes App</div>
+
+<div class="container">
+
+    <!-- SEARCH -->
+    <div class="search-bar">
+        <form method="GET">
+            <input type="text" name="search" placeholder="Search notes..." value="{{ search }}">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <!-- ADD NOTE -->
+    <form action="/add" method="POST">
+        <input type="text" name="title" placeholder="Enter title..." required>
+        <textarea name="content" placeholder="Write your note..." required></textarea>
+        <button class="add-btn" type="submit">+ Add Note</button>
+    </form>
+
+    <!-- NOTES -->
+    <div class="notes-grid">
+        {% for note in notes %}
+        <div class="note-card">
+
+            <h3 class="note-title">{{ note.title }}</h3>
+            <p>{{ note.content }}</p>
+
+            <small>
+                Created: {{ note.created }} <br>
+                Updated: {{ note.updated }}
+            </small>
+
+            <a class="delete-btn" href="/delete/{{ note.id }}">×</a>
+
+            <button class="edit-btn"
+                onclick="openEdit('{{ note.id }}', '{{ note.title }}', `{{ note.content | escape }}`)">
+                Edit
+            </button>
+
+            <button class="pin-btn" onclick="window.location='/pin/{{ note.id }}'">
+                {% if note.pinned %} 📌 {% else %} 📍 {% endif %}
+            </button>
+
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+
+        <h2>Edit Note</h2>
+
+        <form id="editForm" method="POST">
+            <input type="text" id="editTitle" name="title">
+            <textarea id="editText" name="content"></textarea>
+            <button class="add-btn" type="submit">Save</button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+function openEdit(id, title, content) {
+    document.getElementById("editModal").style.display = "flex";
+    document.getElementById("editTitle").value = title;
+    document.getElementById("editText").value = content;
+    document.getElementById("editForm").action = "/edit/" + id;
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById("editModal");
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
